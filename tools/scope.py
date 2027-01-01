@@ -43,9 +43,9 @@ class ScopeGate:
 
         fs = self.config.get("filesystem", {})
         blocked = fs.get("blocked_substrings", [])
-        norm_str = str(resolved).lower()
+        norm_str = str(resolved).lower().replace("\\", "/")
         for sub in blocked:
-            if sub.lower().replace("/", "\\") in norm_str:
+            if sub.lower().replace("\\", "/") in norm_str:
                 return False, f"Blocked sensitive path segment: {sub}"
 
         allowed_roots = list(fs.get("allowed_paths", []))
