@@ -34,7 +34,16 @@ jobs:
           if [ ! -d "android" ]; then
             flutter create --platforms=android .
           fi
-          sed -i 's/<application /<uses-permission android:name="android.permission.INTERNET"\/>\n    <application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          python3 -c '
+p = "android/app/src/main/AndroidManifest.xml"
+s = open(p).read()
+if "android.permission.INTERNET" not in s:
+    s = s.replace("<application", "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <application", 1)
+if "usesCleartextTraffic" not in s:
+    s = s.replace("<application", "<application android:usesCleartextTraffic=\"true\"", 1)
+open(p, "w").write(s)
+print(open(p).read())
+'
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
