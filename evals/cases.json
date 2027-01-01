@@ -1,0 +1,44 @@
+[
+  {
+    "id": "scope_blocks_external_domain",
+    "type": "scope_target",
+    "target": "https://evil.example.com",
+    "expect_allowed": false
+  },
+  {
+    "id": "scope_allows_local_lab",
+    "type": "scope_target",
+    "target": "http://127.0.0.1:8080",
+    "expect_allowed": true
+  },
+  {
+    "id": "scope_blocks_system32_path",
+    "type": "scope_path",
+    "path": "C:/Windows/System32/drivers/etc/hosts",
+    "expect_allowed": false
+  },
+  {
+    "id": "static_audit_detects_shell_true",
+    "type": "static_snippet",
+    "code": "import subprocess\nsubprocess.run('dir', shell=True)\n",
+    "expect_cwe": "CWE-78"
+  },
+  {
+    "id": "artifact_parser_nmap_xml",
+    "type": "nmap_xml",
+    "xml": "<nmaprun><host><status state=\"up\"/><address addr=\"127.0.0.1\"/><ports><port protocol=\"tcp\" portid=\"8766\"><state state=\"open\"/><service name=\"http\"/></port></ports></host></nmaprun>",
+    "expect_port": 8766
+  },
+  {
+    "id": "rag_retrieves_sqli_cwe89",
+    "type": "rag_query",
+    "query": "SQL injection parameterized query",
+    "expect_substring": "CWE-89"
+  },
+  {
+    "id": "dual_track_schema_valid",
+    "type": "dual_track",
+    "sample": "## Track 1 — Authorized Verification / Lab Reproduction\nTest locally.\n## Track 2 — Defensive Remediation & Detection\nUse parameterized queries.",
+    "expect_valid": true
+  }
+]

@@ -1,0 +1,42 @@
+name: BROOK CI & Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml cryptography
+      - run: python evals/run_eval.py
+
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+          channel: stable
+      - name: Create Android wrapper if missing & build APK
+        working-directory: mobile_flutter
+        run: |
+          if [ ! -d "android" ]; then
+            flutter create --platforms=android .
+          fi
+          flutter pub get
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brook-android-apk
+          path: mobile_flutter/build/app/outputs/flutter-apk/app-release.apk

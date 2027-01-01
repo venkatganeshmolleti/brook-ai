@@ -1,0 +1,26 @@
+# Secrets, keys, encrypted vault & runtime logs (NEVER commit!)
+data/.vault_key
+data/vault.enc
+data/audit.jsonl
+data/cve_cache.json
+data/security_rag.db
+data/screenshots/
+data/voices/
+data/kb/
+.env
+*.pem
+*.key
+
+# Python & OS
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Flutter build artifacts
+mobile_flutter/build/
+mobile_flutter/.dart_tool/
+mobile_flutter/.flutter-plugins*
+mobile_flutter/android/.gradle/

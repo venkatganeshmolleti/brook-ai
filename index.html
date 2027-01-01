@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05050A">
+<meta name="description" content="BROOK v2 — Soul King Neural AI Companion">
+<meta name="mobile-web-app-capable" content="yes">
+<title>BROOK — Soul King Neural OS</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="assets/brook-hero.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/tokyo-night-dark.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+</head>
+<body>
+
+<!-- Ambient Canvas Background -->
+<canvas id="particleCanvas" aria-hidden="true"></canvas>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-vignette" aria-hidden="true"></div>
+
+<!-- ══════════════════════════════════════════
+     CINEMATIC INTRO OVERLAY
+══════════════════════════════════════════ -->
+<div id="introOverlay" class="intro-overlay" role="dialog" aria-label="BROOK Intro">
+  <div class="intro-core">
+    <div class="intro-ring intro-ring-1"></div>
+    <div class="intro-ring intro-ring-2"></div>
+    <div class="intro-ring intro-ring-3"></div>
+    <img src="assets/brook-cutout.png" alt="BROOK Soul King" class="intro-character" draggable="false">
+  </div>
+  <div class="intro-brand">BROOK</div>
+  <div class="intro-tag">SOUL KING NEURAL OS · v3.0</div>
+  <div class="intro-subtitle-box">
+    <div id="subtitleText" class="intro-subtitle">♪ Initializing soul frequency...</div>
+  </div>
+  <div class="intro-actions">
+    <button type="button" id="introPlayBtn" class="intro-btn primary hidden">PLAY INTRO</button>
+    <button type="button" id="skipBtn" class="intro-btn">SKIP INTRO</button>
+  </div>
+</div>
+
+<audio id="brookIntro" src="assets/brook-intro.mp3" preload="auto"></audio>
+
+<!-- Simplified-layout panel controls -->
+<button type="button" class="panel-toggle-btn rail-toggle" id="railToggleBtn" title="Menu" aria-label="Open navigation">☰</button>
+<button type="button" class="panel-toggle-btn hud-toggle" id="hudToggleBtn" title="Telemetry" aria-label="Open telemetry panel">⚡</button>
+<div class="panel-backdrop" id="panelBackdrop"></div>
+
+<!-- ══════════════════════════════════════════
+     APP SHELL (Responsive Command Deck)
+══════════════════════════════════════════ -->
+<div class="app-shell" id="appShell">
+
+  <!-- Desktop Left Navigation Rail -->
+  <aside class="rail" aria-label="Primary navigation">
+    <div class="rail-brand" data-nav="home">
+      <div class="rail-av-wrap" id="railOrb">
+        <img src="assets/brook-hero.png" alt="BROOK" class="rail-av">
+        <span class="status-dot" id="railStatusDot"></span>
+      </div>
+      <div class="rail-brand-text">
+        <span class="rail-title">BROOK</span>
+        <span class="rail-sub" id="railSubStatus">SOUL CORE v2</span>
+      </div>
+    </div>
+
+    <nav class="rail-nav">
+      <button type="button" class="nav-item active" data-nav="home">
+        <span class="nav-ico">◈</span><span>Command</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="chat">
+        <span class="nav-ico">◉</span><span>Chat</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="memory">
+        <span class="nav-ico">⬡</span><span>Memory</span>
+        <span class="nav-badge" id="navMemBadge">0</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="system">
+        <span class="nav-ico">⚡</span><span>System</span>
+        <span class="nav-badge" id="navBridgeBadge">OFF</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="wanted">
+        <span class="nav-ico">☠</span><span>Wanted</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="settings">
+        <span class="nav-ico">⚙</span><span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="rail-footer">
+      <button type="button" class="rail-key-btn" id="openKeysRailBtn">
+        <span>🔑</span>
+        <span id="railKeyLabel">Connect AI Keys</span>
+      </button>
+      <div class="rail-shortcuts">
+        <kbd>Ctrl+K</kbd> Chat &nbsp;·&nbsp; <kbd>/</kbd> Commands
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- ─── HOME / COMMAND HUB ─── -->
+    <section class="screen active" id="screen-home" aria-label="Home">
+      <header class="topbar mobile-only">
+        <div class="logo-text">BROOK</div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="homeVoiceBtn" title="Toggle Voice">🔇</button>
+          <button type="button" class="icon-btn" id="homeKeysBtn" title="API Keys">⚙</button>
+        </div>
+      </header>
+
+      <div class="home-scroll">
+        <div class="home-hero">
+          <!-- Holographic Character Stage -->
+          <div class="hero-stage" id="heroStage">
+            <div class="holo-aura"></div>
+            <div class="holo-ring holo-ring-outer"></div>
+            <div class="holo-ring holo-ring-mid"></div>
+            <div class="holo-ring holo-ring-inner"></div>
+            <div class="holo-scanline"></div>
+            <img src="assets/brook-cutout.png" alt="BROOK — Soul King" class="hero-char" draggable="false">
+            <div id="soulDotsStage" class="soul-dots-stage"></div>
+            <div id="musicNotesStage" class="music-notes-stage"></div>
+          </div>
+
+          <!-- Hero Text & Actions -->
+          <div class="hero-info">
+            <div class="hero-eyebrow">
+              <span class="pulse-pip"></span>
+              <span>SOUL KING NEURAL OS · ONLINE</span>
+            </div>
+            <h1 class="hero-title" id="heroGreeting">Welcome back,<br>Captain.</h1>
+            <p class="hero-desc">
+              Multi-model streaming AI with real long-term memory, autonomous HUD actions, reminders, attachments, and two-way voice.
+            </p>
+
+            <!-- Live HUD Status Strip -->
+            <div class="status-strip">
+              <div class="stat-chip">
+                <span class="stat-val" id="statProviders">0/4</span>
+                <span class="stat-lbl">Models Ready</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-val" id="statMemories">0</span>
+                <span class="stat-lbl">Memories</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-val" id="statReminders">0</span>
+                <span class="stat-lbl">Reminders</span>
+              </div>
+              <div class="stat-chip">
+                <span class="stat-val" id="statClock">--:--</span>
+                <span class="stat-lbl">Local Time</span>
+              </div>
+            </div>
+
+            <!-- Model Pills -->
+            <div class="provider-pills" id="homeProviderPills">
+              <button type="button" class="ppill" data-provider="puter">✦ Free AI (No Key)</button>
+              <button type="button" class="ppill" data-provider="claude">◈ Claude</button>
+              <button type="button" class="ppill" data-provider="gemini">◆ Gemini</button>
+              <button type="button" class="ppill" data-provider="groq">⚡ Groq</button>
+              <button type="button" class="ppill" data-provider="custom">◎ Custom</button>
+            </div>
+
+            <!-- Primary CTA Row -->
+            <div class="hero-cta-row">
+              <button type="button" class="btn-primary" id="startChatBtn">
+                <span>OPEN COMMAND CHAT</span>
+                <span class="btn-arrow">→</span>
+              </button>
+              <button type="button" class="btn-secondary" id="wakeWordBtn" title="Say 'Hey Brook' hands-free">
+                <span>🎙</span>
+                <span id="wakeWordLbl">Hey Brook: OFF</span>
+              </button>
+              <button type="button" class="btn-secondary" id="briefMeBtn">
+                <span>☀</span>
+                <span>Brief Me</span>
+              </button>
+              <button type="button" class="btn-ghost" id="heroKeysBtn">🔑 API Keys</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proactive Live Briefing Card -->
+        <div class="briefing-strip" id="briefingStrip">
+          <div class="briefing-head">
+            <span>☀ LIVE DAILY BRIEFING</span>
+            <span class="mono" id="briefWeatherPill">Weather: checking...</span>
+          </div>
+          <div class="briefing-body" id="briefingBody">Connecting to live weather, PC vitals &amp; reminders...</div>
+        </div>
+
+        <!-- Quick Command Cards -->
+        <div class="home-cards">
+          <button type="button" class="launch-card" data-quick="Give me a quick tactical briefing of my saved notes, projects, and reminders.">
+            <span class="lc-icon">⬡</span>
+            <span class="lc-title">Memory Briefing</span>
+            <span class="lc-sub">Summarize active projects, notes & reminders</span>
+          </button>
+          <button type="button" class="launch-card" data-quick="Help me design and build a modern portfolio website with dark glass UI.">
+            <span class="lc-icon">💻</span>
+            <span class="lc-title">Build Code</span>
+            <span class="lc-sub">Streaming code with live HTML/SVG preview</span>
+          </button>
+          <button type="button" class="launch-card" data-quick="Plan a smart 3-day trip itinerary to Goa with budget, spots, and food.">
+            <span class="lc-icon">🧭</span>
+            <span class="lc-title">Mission Planner</span>
+            <span class="lc-sub">Travel itineraries, schedules & study plans</span>
+          </button>
+          <button type="button" class="launch-card" data-quick="Remember that I am building the BROOK Soul King AI companion and love One Piece.">
+            <span class="lc-icon">🧠</span>
+            <span class="lc-title">Auto-Remember</span>
+            <span class="lc-sub">Watch Brook store facts into real AI memory</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── CHAT SCREEN ─── -->
+    <section class="screen" id="screen-chat" aria-label="Chat">
+      <header class="chat-header">
+        <div class="chat-head-left">
+          <img src="assets/brook-hero.png" alt="BROOK" class="chat-head-av" id="chatOrb">
+          <div>
+            <div class="chat-head-title">
+              <span>BROOK</span>
+              <span class="live-badge" id="chatLiveBadge">DEMO</span>
+            </div>
+            <div class="chat-head-sub" id="chatSubMeta">Soul Core Ready · Memory Active</div>
+          </div>
+        </div>
+        <div class="chat-head-right">
+          <select class="mini-select" id="personalitySelect" title="Personality Mode">
+            <option value="balanced">Balanced</option>
+            <option value="soul-king">Soul King</option>
+            <option value="jarvis">J.A.R.V.I.S.</option>
+            <option value="mentor">Dev Mentor</option>
+          </select>
+          <button type="button" class="icon-btn" id="chatWakeBtn" title="Hands-Free 'Hey Brook' Wake Word">👂</button>
+          <button type="button" class="icon-btn" id="chatVoiceBtn" title="Toggle Voice Output">🔇</button>
+          <button type="button" class="icon-btn" id="chatKeysBtn" title="API Keys">🔑</button>
+          <button type="button" class="icon-btn mobile-only" id="chatNewBtn" title="New Chat">＋</button>
+        </div>
+      </header>
+
+      <!-- Provider Switcher Strip -->
+      <div class="chat-model-bar" id="chatProviderBar">
+        <button type="button" class="cmpill" data-provider="puter">✦ FREE AI</button>
+        <button type="button" class="cmpill" data-provider="claude">◈ CLAUDE</button>
+        <button type="button" class="cmpill" data-provider="gemini">◆ GEMINI</button>
+        <button type="button" class="cmpill" data-provider="groq">⚡ GROQ</button>
+        <button type="button" class="cmpill" data-provider="custom">◎ CUSTOM</button>
+        <div class="model-bar-spacer"></div>
+        <span class="telemetry-pill" id="chatLatencyPill">READY</span>
+      </div>
+
+      <!-- Soul Scouting Thinking Indicator -->
+      <div class="soul-bar" id="soulBar">
+        <div class="soul-ghost">👻</div>
+        <div class="soul-bar-body">
+          <div class="soul-bar-text" id="soulBarText">Soul scouting the neural sea...</div>
+          <div class="soul-wave"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <button type="button" class="stop-btn" id="soulStopBtn">STOP</button>
+      </div>
+
+      <!-- Messages Feed -->
+      <div class="messages" id="chatMessages" role="log" aria-live="polite"></div>
+
+      <!-- Pending Attachments Preview -->
+      <div class="attach-tray hidden" id="attachTray"></div>
+
+      <!-- Slash Command Popup -->
+      <div class="slash-menu hidden" id="slashMenu"></div>
+
+      <!-- Composer -->
+      <div class="composer">
+        <div class="composer-box">
+          <button type="button" class="comp-ico-btn" id="attachBtn" title="Attach image or code/text file">📎</button>
+          <input type="file" id="fileInput" hidden multiple accept="image/*,.txt,.md,.js,.ts,.py,.json,.csv,.html,.css,.xml,.yml,.yaml,.log">
+
+          <textarea id="msgInp" class="chat-inp" rows="1" placeholder="Ask BROOK anything, or type / for commands..."></textarea>
+
+          <button type="button" class="comp-ico-btn mic-btn" id="micBtn" title="Voice input">🎙</button>
+          <button type="button" class="send-btn" id="sendBtn" title="Send (Enter)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/></svg>
+          </button>
+          <button type="button" class="send-btn stop-mode hidden" id="stopGenBtn" title="Stop generating">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+
+        <div class="composer-meta">
+          <div class="meta-left">
+            <span class="live-dot" id="liveDot"></span>
+            <span id="liveLabel" class="live-label">Demo Mode</span>
+            <span class="meta-sep">·</span>
+            <span id="memInjectStatus" class="mem-inject-tag">Memory ON</span>
+          </div>
+          <div class="meta-right">
+            <button type="button" class="meta-b" id="saveChatBtn">💾 Save</button>
+            <button type="button" class="meta-b" id="newChatBtn">New</button>
+            <button type="button" class="meta-b" id="exportMdBtn">MD</button>
+            <button type="button" class="meta-b red" id="clearChatBtn">Clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── MEMORY VAULT ─── -->
+    <section class="screen" id="screen-memory" aria-label="Memory Vault">
+      <header class="topbar">
+        <div>
+          <div class="logo-text">MEMORY VAULT</div>
+          <div class="topbar-sub">Real context injected directly into BROOK's prompt</div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-btn" id="exportAllMemBtn" title="Export Backup">📤</button>
+        </div>
+      </header>
+
+      <div class="vault-body">
+        <div class="vault-search-row">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="memSearch" class="vault-search-inp" placeholder="Search current tab...">
+          <button type="button" class="clear-search hidden" id="clearSearchBtn">✕</button>
+        </div>
+
+        <div class="vault-tabs" id="memTabs">
+          <button type="button" class="vtab active" data-tab="facts">Facts <span class="tc" id="tc-facts">0</span></button>
+          <button type="button" class="vtab" data-tab="notes">Notes <span class="tc" id="tc-notes">0</span></button>
+          <button type="button" class="vtab" data-tab="ideas">Ideas <span class="tc" id="tc-ideas">0</span></button>
+          <button type="button" class="vtab" data-tab="projects">Projects <span class="tc" id="tc-projects">0</span></button>
+          <button type="button" class="vtab" data-tab="reminders">Reminders <span class="tc" id="tc-reminders">0</span></button>
+          <button type="button" class="vtab" data-tab="kb">Knowledge <span class="tc" id="tc-kb">0</span></button>
+          <button type="button" class="vtab" data-tab="chats">Chats <span class="tc" id="tc-chats">0</span></button>
+        </div>
+
+        <!-- Inline Smart Add Form -->
+        <form class="vault-add-form" id="vaultAddForm"></form>
+
+        <!-- Items List -->
+        <div class="vault-list" id="memContent"></div>
+      </div>
+    </section>
+
+    <!-- ─── SYSTEM / PC CONTROL & ULTRON ARMOR ─── -->
+    <section class="screen" id="screen-system" aria-label="System Control and Security">
+      <header class="topbar">
+        <div>
+          <div class="logo-text">SYSTEM &amp; ARMOR</div>
+          <div class="topbar-sub">Civic Speed Tuner · Live Win32 Telemetry · Encrypted Vault</div>
+        </div>
+        <div class="topbar-actions">
+          <span class="armor-pill" id="sysArmorPill">BRIDGE OFFLINE</span>
+          <button type="button" class="icon-btn" id="sysRefreshBtn" title="Refresh diagnostics">↻</button>
+        </div>
+      </header>
+
+      <div class="sys-scroll">
+        <div class="sys-wrap">
+
+          <!-- Live Hardware Gauges -->
+          <div class="sys-gauges">
+            <div class="gauge-card">
+              <div class="gauge-head"><span>CPU LOAD</span><strong id="gCpuVal">—</strong></div>
+              <div class="gauge-bar"><div class="gauge-fill cyan" id="gCpuBar" style="width:0%"></div></div>
+              <div class="gauge-sub" id="gCpuSub">Waiting for bridge...</div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-head"><span>RAM USAGE</span><strong id="gRamVal">—</strong></div>
+              <div class="gauge-bar"><div class="gauge-fill purple" id="gRamBar" style="width:0%"></div></div>
+              <div class="gauge-sub" id="gRamSub">—</div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-head"><span>C: STORAGE</span><strong id="gDiskVal">—</strong></div>
+              <div class="gauge-bar"><div class="gauge-fill green" id="gDiskBar" style="width:0%"></div></div>
+              <div class="gauge-sub" id="gDiskSub">—</div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-head"><span>BATTERY / UPTIME</span><strong id="gBatVal">—</strong></div>
+              <div class="gauge-bar"><div class="gauge-fill gold" id="gBatBar" style="width:0%"></div></div>
+              <div class="gauge-sub" id="gBatSub">—</div>
+            </div>
+          </div>
+
+          <!-- Offline Notice (shown when served without brook_server.py) -->
+          <div class="armor-alert hidden" id="bridgeOfflineBanner">
+            <strong>⚠ Local Bridge Offline</strong> — You're viewing static mode. Launch <code>start_brook.bat</code> (or <code>python brook_server.py</code>) to unlock live telemetry, laptop controls, speed tuning, and encrypted disk vault!
+          </div>
+
+          <!-- 2-Column Operations Grid -->
+          <div class="sys-grid">
+            <!-- Civic Speed Tuner -->
+            <div class="settings-card">
+              <div class="card-head">⚡ CIVIC SPEED TUNER</div>
+              <div class="sys-btn-grid">
+                <button type="button" class="sys-act-btn primary" data-pc-act="turbo_diagnostics">🚀 Turbo Scan</button>
+                <button type="button" class="sys-act-btn" data-pc-act="scan_temp">🔍 Scan Temp</button>
+                <button type="button" class="sys-act-btn warn" data-pc-act="clean_temp">🧹 Clean Temp</button>
+                <button type="button" class="sys-act-btn warn" data-pc-act="flush_dns">🌐 Flush DNS</button>
+                <button type="button" class="sys-act-btn warn" data-pc-act="power_high">⚡ High Perf</button>
+                <button type="button" class="sys-act-btn" data-pc-act="power_balanced">⚖ Balanced</button>
+              </div>
+              <div id="turboOutput" class="sys-output">Run <strong>Turbo Scan</strong> to spot RAM hogs, temp junk, startup bloat, and power-plan gains.</div>
+            </div>
+
+            <!-- Safe Laptop Controls -->
+            <div class="settings-card">
+              <div class="card-head">🎛 SAFE LAPTOP CONTROLS</div>
+              <div class="sys-btn-grid">
+                <button type="button" class="sys-act-btn" data-pc-act="volume" data-pc-mode="down">🔉 Vol -</button>
+                <button type="button" class="sys-act-btn" data-pc-act="volume" data-pc-mode="mute">🔇 Mute</button>
+                <button type="button" class="sys-act-btn" data-pc-act="volume" data-pc-mode="up">🔊 Vol +</button>
+                <button type="button" class="sys-act-btn" data-pc-act="media" data-pc-mode="toggle">⏯ Play/Pause</button>
+                <button type="button" class="sys-act-btn" data-pc-act="screenshot">📸 Screenshot</button>
+                <button type="button" class="sys-act-btn danger" data-pc-act="lock_pc">🔒 Lock PC</button>
+              </div>
+              <div class="sys-sub-head">ALLOWLISTED APP LAUNCHER</div>
+              <div class="app-chips" id="appLauncherChips"></div>
+            </div>
+
+            <!-- Ultron Armor & Encrypted Vault -->
+            <div class="settings-card">
+              <div class="card-head">🛡 ULTRON ARMOR &amp; ENCRYPTED VAULT</div>
+              <div class="armor-kv-list">
+                <div class="hud-kv"><span>Binding</span><strong class="mono">127.0.0.1 (Loopback Only)</strong></div>
+                <div class="hud-kv"><span>Session Auth</span><strong class="mono">256-bit Ephemeral Token</strong></div>
+                <div class="hud-kv"><span>Vault Cipher</span><strong class="mono" id="armorCipher">AES-256-GCM + PBKDF2-SHA256</strong></div>
+                <div class="hud-kv"><span>Vault File</span><strong id="armorVaultState">Not synced yet</strong></div>
+                <div class="hud-kv"><span>Command Gate</span><strong style="color:var(--green)">Approve / Cancel Required</strong></div>
+              </div>
+              <form id="passphraseForm" style="display:flex;gap:7px;padding:6px 14px 2px;">
+                <input type="password" class="text-field" id="vaultPassphraseInp" placeholder="Optional master passphrase (6+ chars)">
+                <button type="submit" class="btn-secondary small" id="setPassphraseBtn">Arm</button>
+              </form>
+              <div class="sys-btn-grid" style="padding-top:6px;">
+                <button type="button" class="sys-act-btn primary" id="encryptVaultBtn">🔐 Encrypt &amp; Save Vault</button>
+                <button type="button" class="sys-act-btn" id="decryptVaultBtn">🔓 Restore From Disk</button>
+              </div>
+            </div>
+
+            <!-- File Search (Scoped Safely) -->
+            <div class="settings-card">
+              <div class="card-head">📁 SCOPED FILE SEARCH</div>
+              <form id="pcFileSearchForm" class="vault-add-form" style="border:none;background:transparent;padding:12px 14px 6px;">
+                <input type="text" class="text-field" id="pcFileQuery" placeholder="Search Downloads, Documents, Desktop...">
+                <button type="submit" class="btn-secondary small">Find</button>
+              </form>
+              <div id="pcFileResults" class="sys-list">Search is locked strictly to your user folders (blocks System32, dotfiles &amp; secrets).</div>
+            </div>
+          </div>
+
+          <!-- Processes + Startup + Audit Tabs -->
+          <div class="settings-card">
+            <div class="sys-table-head">
+              <div class="vault-tabs" id="sysDetailTabs">
+                <button type="button" class="vtab active" data-stab="procs">Top Processes</button>
+                <button type="button" class="vtab" data-stab="startup">Startup Apps</button>
+                <button type="button" class="vtab" data-stab="audit">Security Audit Log</button>
+              </div>
+              <button type="button" class="btn-secondary small" id="sysDetailRefresh">Refresh</button>
+            </div>
+            <div id="sysDetailBody" class="sys-detail-body">Connect bridge to inspect processes, startup apps, and security audit log.</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── WANTED POSTER / PROFILE ─── -->
+    <section class="screen" id="screen-wanted" aria-label="Wanted Poster Profile">
+      <header class="topbar">
+        <div>
+          <div class="logo-text">WANTED</div>
+          <div class="topbar-sub">Soul King Dossier & Crew Telemetry</div>
+        </div>
+      </header>
+
+      <div class="wanted-scroll">
+        <div class="wanted-layout">
+          <!-- Classic One Piece Bounty Poster -->
+          <div class="bounty-poster">
+            <div class="bp-rivet tl"></div>
+            <div class="bp-rivet tr"></div>
+            <div class="bp-rivet bl"></div>
+            <div class="bp-rivet br"></div>
+            <div class="bp-inner">
+              <div class="bp-wanted">WANTED</div>
+              <div class="bp-doa">DEAD OR ALIVE</div>
+              <div class="bp-frame">
+                <img src="assets/brook-hero.png" alt="BROOK Soul King Portrait" class="bp-img">
+                <div class="bp-frame-glare"></div>
+              </div>
+              <div class="bp-name">"SOUL KING" BROOK</div>
+              <div class="bp-bounty-row">
+                <span class="bp-berry">฿</span>
+                <span class="bp-amount">383,000,000</span>
+                <span class="bp-dash">-</span>
+              </div>
+              <div class="bp-ai-note">NEURAL EDITION · BOUNTY ∞</div>
+              <div class="bp-marine">
+                <span>MARINE · STRAW HAT CREW AI</span>
+                <span>YOHOHOHOHO!</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats & Captain Profile -->
+          <div class="dossier-side">
+            <div class="dossier-grid">
+              <div class="pcard">
+                <div class="pcard-val" style="color:var(--purple)" id="wStatMsgs">0</div>
+                <div class="pcard-label">Messages</div>
+              </div>
+              <div class="pcard">
+                <div class="pcard-val" style="color:var(--cyan)" id="wStatMem">0</div>
+                <div class="pcard-label">Memories</div>
+              </div>
+              <div class="pcard">
+                <div class="pcard-val" style="color:var(--green)" id="wStatProj">0</div>
+                <div class="pcard-label">Projects</div>
+              </div>
+              <div class="pcard">
+                <div class="pcard-val" style="color:var(--gold)" id="wStatModels">0/4</div>
+                <div class="pcard-label">AI Engines</div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="card-head">Captain Profile (Used by AI)</div>
+              <div class="profile-form">
+                <label class="field-lbl">Callsign / Name
+                  <input type="text" id="profCallsign" class="text-field" placeholder="Captain">
+                </label>
+                <label class="field-lbl">Bio / What you do
+                  <input type="text" id="profBio" class="text-field" placeholder="e.g., CS student building AI tools">
+                </label>
+                <label class="field-lbl">Interests & Stack
+                  <input type="text" id="profInterests" class="text-field" placeholder="e.g., Python, One Piece, web design">
+                </label>
+                <button type="button" class="btn-primary full" id="saveProfileBtn">Save Captain Profile</button>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="card-head">Installed Neural Modules</div>
+              <div class="ability-row"><span>⚡</span><div><strong>Live SSE Streaming</strong><small>Word-by-word replies with Stop control</small></div></div>
+              <div class="ability-row"><span>🧠</span><div><strong>Autonomous Memory</strong><small>Injects facts/notes & saves via action tags</small></div></div>
+              <div class="ability-row"><span>🎙</span><div><strong>Two-Way Voice Core</strong><small>Mic STT + chunked TTS + UI audio chimes</small></div></div>
+              <div class="ability-row"><span>📎</span><div><strong>Vision & File Input</strong><small>Analyze images & code/text attachments</small></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SETTINGS SCREEN ─── -->
+    <section class="screen" id="screen-settings" aria-label="Settings">
+      <header class="topbar">
+        <div>
+          <div class="logo-text">SETTINGS</div>
+          <div class="topbar-sub">Models, voice core, visuals & data vault</div>
+        </div>
+      </header>
+
+      <div class="settings-scroll">
+        <div class="settings-grid">
+
+          <!-- AI Connections -->
+          <div class="settings-group">
+            <div class="sec-title">AI Engines & Keys</div>
+            <button type="button" class="keys-banner" id="settingsOpenKeysBtn">
+              <div>
+                <strong>🔑 Manage API Keys & Models</strong>
+                <div class="kb-sub" id="settingsKeysSub">Claude, Gemini, Groq, or Custom OpenAI-compatible proxy</div>
+              </div>
+              <span class="kb-arrow">›</span>
+            </button>
+
+            <div class="settings-card">
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🧠</span><div><div class="srow-name">Inject Memory into AI</div><div class="srow-desc">Include facts, notes & projects in prompts</div></div></div>
+                <button type="button" class="toggle" data-setting="memoryInject"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">💭</span><div><div class="srow-name">Ollama Deep Thinking (think)</div><div class="srow-desc">OFF = fast tool calls · ON = slower step-by-step reasoning</div></div></div>
+                <button type="button" class="toggle" data-setting="ollamaThink"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🎭</span><div><div class="srow-name">Persona Mode</div><div class="srow-desc">Default tone for replies</div></div></div>
+                <select class="mini-select" id="settingsPersonality">
+                  <option value="balanced">Balanced</option>
+                  <option value="soul-king">Soul King</option>
+                  <option value="jarvis">J.A.R.V.I.S.</option>
+                  <option value="mentor">Dev Mentor</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice Core -->
+          <div class="settings-group">
+            <div class="sec-title">Voice Core</div>
+            <div class="settings-card">
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🔊</span><div><div class="srow-name">Voice Output (TTS)</div><div class="srow-desc">Allow Brook to speak responses</div></div></div>
+                <button type="button" class="toggle" id="voiceEnableToggle"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🔁</span><div><div class="srow-name">Auto-Read Replies</div><div class="srow-desc">Automatically speak every finished reply</div></div></div>
+                <button type="button" class="toggle" data-setting="autoRead"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🎙</span><div><div class="srow-name">Auto-Send Mic Speech</div><div class="srow-desc">Send immediately when you stop talking</div></div></div>
+                <button type="button" class="toggle" data-setting="autoSendVoice"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🔔</span><div><div class="srow-name">HUD Audio Chimes</div><div class="srow-desc">Subtle Web Audio feedback sounds</div></div></div>
+                <button type="button" class="toggle" id="chimesToggle"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🎚</span><div><div class="srow-name">Voice Profile</div><div class="srow-desc">Pitch & cadence preset</div></div></div>
+                <select class="mini-select" id="voiceModeSelect">
+                  <option value="companion">Companion</option>
+                  <option value="soul-king">Soul King</option>
+                  <option value="jarvis">J.A.R.V.I.S.</option>
+                </select>
+              </div>
+              <div class="srow srow-stack">
+                <div class="srow-info"><span class="srow-icon">🗣</span><div><div class="srow-name">System Voice</div><div class="srow-desc">Choose installed browser voice</div></div></div>
+                <div class="voice-picker-row">
+                  <select class="text-field" id="voiceListSelect"><option value="">Auto (Best English)</option></select>
+                  <button type="button" class="btn-secondary small" id="testVoiceBtn">Test</button>
+                  <button type="button" class="btn-secondary small" id="testLaughBtn" title="Play real YOHOHOHOHO clip">YOHO!</button>
+                </div>
+                <div class="srow-desc" id="piperStatusDesc">Voice engine: checking local Piper TTS...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visuals & HUD -->
+          <div class="settings-group">
+            <div class="sec-title">Visuals & HUD</div>
+            <div class="settings-card">
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">✨</span><div><div class="srow-name">Soul Aura Rings</div><div class="srow-desc">Holographic rings behind Brook</div></div></div>
+                <button type="button" class="toggle" data-setting="soulAura"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🌟</span><div><div class="srow-name">Ambient Particles</div><div class="srow-desc">Floating canvas starfield</div></div></div>
+                <button type="button" class="toggle" data-setting="particles"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🎵</span><div><div class="srow-name">Floating Music Notes</div><div class="srow-desc">Musical notes around Brook</div></div></div>
+                <button type="button" class="toggle" data-setting="musicNotes"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">👻</span><div><div class="srow-name">Soul Scouting Bar</div><div class="srow-desc">Animated bar while AI streams</div></div></div>
+                <button type="button" class="toggle" data-setting="soulMode"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">🎬</span><div><div class="srow-name">Intro on Startup</div><div class="srow-desc">Show animated entrance overlay</div></div></div>
+                <button type="button" class="toggle" data-setting="showIntro"></button>
+              </div>
+              <div class="srow">
+                <div class="srow-info"><span class="srow-icon">▶</span><div><div class="srow-name">Replay Intro</div><div class="srow-desc">Play Brook's Soul King entrance now</div></div></div>
+                <button type="button" class="btn-secondary small" id="replayIntroBtn">Play</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data & Backup -->
+          <div class="settings-group">
+            <div class="sec-title">Data & Backup</div>
+            <div class="settings-card">
+              <div class="srow clickable" id="exportBackupBtn">
+                <div class="srow-info"><span class="srow-icon">📤</span><div><div class="srow-name">Export Full Vault Backup</div><div class="srow-desc">Download facts, notes, projects & chats (JSON)</div></div></div>
+                <span>›</span>
+              </div>
+              <div class="srow clickable" id="importBackupBtn">
+                <div class="srow-info"><span class="srow-icon">📥</span><div><div class="srow-name">Import Vault Backup</div><div class="srow-desc">Restore from a previous JSON backup</div></div></div>
+                <span>›</span>
+              </div>
+              <input type="file" id="importFileInput" hidden accept=".json,application/json">
+              <div class="srow clickable" id="enableNotifBtn">
+                <div class="srow-info"><span class="srow-icon">⏰</span><div><div class="srow-name">Browser Reminder Alerts</div><div class="srow-desc" id="notifStatusDesc">Allow native notifications for reminders</div></div></div>
+                <span>›</span>
+              </div>
+              <div class="srow clickable danger" id="clearAllMemBtn">
+                <div class="srow-info"><span class="srow-icon">🗑</span><div><div class="srow-name">Clear Memory Vault</div><div class="srow-desc">Delete notes, ideas, facts, projects & chats</div></div></div>
+                <span>›</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="about-foot">BROOK — Soul King Neural OS v3.0 · Local-first · Wake Word · RAG · Encrypted Vault · YOHOHOHOHO!</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Desktop Right Live Telemetry HUD -->
+  <aside class="hud-panel" aria-label="System telemetry">
+    <div class="hud-card">
+      <div class="hud-title"><span>● LIVE TELEMETRY</span><span id="hudClock">--:--:--</span></div>
+      <div class="hud-kv"><span>Engine</span><strong id="hudEngine">Demo Mode</strong></div>
+      <div class="hud-kv"><span>Model</span><strong id="hudModel" class="mono">local-demo</strong></div>
+      <div class="hud-kv"><span>Last Latency</span><strong id="hudLatency">—</strong></div>
+      <div class="hud-kv"><span>Context Vault</span><strong id="hudVault">0 items</strong></div>
+      <div class="hud-kv"><span>Messages Sent</span><strong id="hudTotalMsgs">0</strong></div>
+    </div>
+
+    <div class="hud-card">
+      <div class="hud-title"><span>⏰ UPCOMING REMINDERS</span></div>
+      <div id="hudReminders" class="hud-list"><div class="hud-empty">No pending reminders.</div></div>
+    </div>
+
+    <div class="hud-card" id="hudPcCard">
+      <div class="hud-title"><span>⚡ PC VITALS</span><span id="hudBridgeState">OFF</span></div>
+      <div class="mini-meter"><span>CPU</span><div class="gauge-bar"><div class="gauge-fill cyan" id="hudCpuBar" style="width:0%"></div></div><strong id="hudCpuVal">—</strong></div>
+      <div class="mini-meter"><span>RAM</span><div class="gauge-bar"><div class="gauge-fill purple" id="hudRamBar" style="width:0%"></div></div><strong id="hudRamVal">—</strong></div>
+      <div class="mini-meter"><span>C:</span><div class="gauge-bar"><div class="gauge-fill green" id="hudDiskBar" style="width:0%"></div></div><strong id="hudDiskVal">—</strong></div>
+      <div class="hud-kv"><span>Battery</span><strong id="hudBatVal">—</strong></div>
+      <button type="button" class="cmd-chip" style="width:100%;text-align:center;" data-nav="system">Open System &amp; Tuner →</button>
+    </div>
+
+    <div class="hud-card">
+      <div class="hud-title"><span>⚡ SLASH COMMANDS</span></div>
+      <div class="hud-cmds">
+        <button type="button" class="cmd-chip" data-cmd="/pc boost">/pc boost</button>
+        <button type="button" class="cmd-chip" data-cmd="/pc status">/pc status</button>
+        <button type="button" class="cmd-chip" data-cmd="/pc open ">/pc open</button>
+        <button type="button" class="cmd-chip" data-cmd="/remember ">/remember</button>
+        <button type="button" class="cmd-chip" data-cmd="/remind 10 ">/remind</button>
+        <button type="button" class="cmd-chip" data-cmd="/help">/help</button>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="bottom-nav mobile-only" aria-label="Mobile navigation">
+  <button type="button" class="bnav-btn active" data-nav="home"><span class="bnav-icon">◈</span><span class="bnav-label">Home</span></button>
+  <button type="button" class="bnav-btn" data-nav="chat"><span class="bnav-icon">◉</span><span class="bnav-label">Chat</span></button>
+  <button type="button" class="bnav-btn" data-nav="memory"><span class="bnav-icon">⬡</span><span class="bnav-label">Vault</span></button>
+  <button type="button" class="bnav-btn" data-nav="system"><span class="bnav-icon">⚡</span><span class="bnav-label">System</span></button>
+  <button type="button" class="bnav-btn" data-nav="settings"><span class="bnav-icon">⚙</span><span class="bnav-label">Settings</span></button>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     API KEYS & MODELS SHEET
+══════════════════════════════════════════ -->
+<div class="sheet-overlay hidden" id="keysOverlay" role="dialog" aria-modal="true" aria-label="Manage API Keys">
+  <div class="sheet" id="keysSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-h">Connect AI Engines</div>
+        <div class="sheet-sub">Stored locally in this browser. Use Custom for your own backend proxy / Ollama / OpenRouter.</div>
+      </div>
+      <button type="button" class="icon-btn" id="closeKeysBtn" title="Close">✕</button>
+    </div>
+
+    <div class="k-tabs" id="kTabs">
+      <button type="button" class="k-tab active" data-ktab="puter">FREE AI</button>
+      <button type="button" class="k-tab" data-ktab="claude">CLAUDE</button>
+      <button type="button" class="k-tab" data-ktab="gemini">GEMINI</button>
+      <button type="button" class="k-tab" data-ktab="groq">GROQ</button>
+      <button type="button" class="k-tab" data-ktab="custom">CUSTOM</button>
+    </div>
+
+    <div class="k-section active" id="ks-puter">
+      <label class="field-lbl">Model (via Puter.js — No API Key Required!)
+        <select class="text-field" id="mPuter"></select>
+      </label>
+      <div class="k-hint">
+        Works right out of the box with <strong>zero API key</strong>! On your first message, Puter opens a quick 1-click sign-in popup (Google / Apple / Email) using its free user allowance.
+      </div>
+    </div>
+
+    <div class="k-section" id="ks-claude">
+      <label class="field-lbl">API Key
+        <div class="key-input-row">
+          <input type="password" class="k-field" id="kClaude" placeholder="sk-ant-api03-..." autocomplete="off">
+          <button type="button" class="clear-key-btn" data-clear="claude" title="Clear key">Clear</button>
+        </div>
+      </label>
+      <label class="field-lbl">Model
+        <select class="text-field" id="mClaude"></select>
+      </label>
+      <div class="k-hint">Top reasoning & coding · <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a></div>
+    </div>
+
+    <div class="k-section" id="ks-gemini">
+      <label class="field-lbl">API Key
+        <div class="key-input-row">
+          <input type="password" class="k-field" id="kGemini" placeholder="AIza..." autocomplete="off">
+          <button type="button" class="clear-key-btn" data-clear="gemini" title="Clear key">Clear</button>
+        </div>
+      </label>
+      <label class="field-lbl">Model
+        <select class="text-field" id="mGemini"></select>
+      </label>
+      <div class="k-hint">Generous free tier · Key sent via header · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></div>
+    </div>
+
+    <div class="k-section" id="ks-groq">
+      <label class="field-lbl">API Key
+        <div class="key-input-row">
+          <input type="password" class="k-field" id="kGroq" placeholder="gsk_..." autocomplete="off">
+          <button type="button" class="clear-key-btn" data-clear="groq" title="Clear key">Clear</button>
+        </div>
+      </label>
+      <label class="field-lbl">Model
+        <select class="text-field" id="mGroq"></select>
+      </label>
+      <div class="k-hint">Blazing fast inference · <a href="https://console.groq.com" target="_blank" rel="noopener">console.groq.com</a></div>
+    </div>
+
+    <div class="k-section" id="ks-custom">
+      <label class="field-lbl">OpenAI-Compatible Base URL
+        <input type="url" class="k-field" id="kCustomUrl" placeholder="https://openrouter.ai/api/v1  or  http://localhost:11434/v1">
+      </label>
+      <label class="field-lbl">Model Name
+        <input type="text" class="k-field" id="mCustom" placeholder="gpt-4o-mini / llama3.2 / etc.">
+      </label>
+      <label class="field-lbl">API Key (optional for local Ollama)
+        <div class="key-input-row">
+          <input type="password" class="k-field" id="kCustom" placeholder="Optional bearer token" autocomplete="off">
+          <button type="button" class="clear-key-btn" data-clear="custom" title="Clear key">Clear</button>
+        </div>
+      </label>
+      <div class="k-hint">Best privacy &amp; unlimited tokens: click below to configure local <strong>Ollama</strong>, or point to your own Cloudflare Worker / FastAPI proxy.</div>
+      <button type="button" class="btn-secondary small" id="presetOllamaBtn" style="margin-bottom:10px;">⚡ Preset: Local Ollama (Unlimited Tokens)</button>
+    </div>
+
+    <div class="security-note">
+      ⚠ Browser-stored keys are fine for personal local use. Don't host public deployments with hardcoded or shared keys.
+    </div>
+
+    <button type="button" class="btn-primary full" id="saveKeysBtn">SAVE CONFIGURATION →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LIVE HTML / SVG CODE PREVIEW MODAL
+══════════════════════════════════════════ -->
+<div class="sheet-overlay hidden" id="previewOverlay" role="dialog" aria-modal="true" aria-label="Code Preview">
+  <div class="preview-modal">
+    <div class="preview-head">
+      <span>Live Sandboxed Preview</span>
+      <button type="button" class="icon-btn" id="closePreviewBtn">✕</button>
+    </div>
+    <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts" title="Code preview"></iframe>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SECURITY CONFIRMATION MODAL (ULTRON GATE)
+══════════════════════════════════════════ -->
+<div class="sheet-overlay hidden" id="confirmOverlay" role="dialog" aria-modal="true" aria-label="Confirm Action">
+  <div class="sheet" style="max-width:420px;">
+    <div class="sheet-h" style="color:var(--gold);">🛡 Permission Required</div>
+    <p id="confirmPrompt" style="font-size:13.5px;line-height:1.6;color:var(--text);margin:10px 0 18px;"></p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button type="button" class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+      <button type="button" class="btn-primary" id="confirmApproveBtn">Approve &amp; Run</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ══════════════════════════════════════════
+     FLOATING MINI-ORB MODE (?mode=orb)
+══════════════════════════════════════════ -->
+<div class="orb-mode-shell hidden" id="orbModeShell">
+  <button type="button" class="mini-orb-btn" id="orbSpeakBtn" title="Tap to speak or toggle Hey Brook">
+    <div class="orb-ring"></div>
+    <img src="assets/brook-cutout.png" alt="BROOK Orb" class="orb-char">
+  </button>
+  <div class="orb-status" id="orbStatus">BROOK v3 · Ready</div>
+  <div class="orb-meters" id="orbMeters">CPU — · RAM —</div>
+  <div class="orb-actions">
+    <button type="button" class="btn-secondary small" id="orbWakeBtn">👂 Hey Brook</button>
+    <button type="button" class="btn-primary small" id="orbOpenFullBtn">Open Deck</button>
+  </div>
+</div>
+
+<!-- Standalone panel-toggle script (UI only — does not touch app.js) -->
+<script>
+(function () {
+  var body = document.body;
+  var railBtn = document.getElementById('railToggleBtn');
+  var hudBtn = document.getElementById('hudToggleBtn');
+  var backdrop = document.getElementById('panelBackdrop');
+
+  function closeAll() {
+    body.classList.remove('rail-open', 'hud-open');
+  }
+
+  if (railBtn) {
+    railBtn.addEventListener('click', function () {
+      var opening = !body.classList.contains('rail-open');
+      closeAll();
+      if (opening) body.classList.add('rail-open');
+    });
+  }
+
+  if (hudBtn) {
+    hudBtn.addEventListener('click', function () {
+      var opening = !body.classList.contains('hud-open');
+      closeAll();
+      if (opening) body.classList.add('hud-open');
+    });
+  }
+
+  if (backdrop) backdrop.addEventListener('click', closeAll);
+
+  // Close the drawer automatically once a nav item is picked
+  document.querySelectorAll('.rail .nav-item').forEach(function (btn) {
+    btn.addEventListener('click', closeAll);
+  });
+})();
+</script>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

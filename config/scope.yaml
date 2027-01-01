@@ -1,0 +1,44 @@
+# BROOK Security Lab — Explicit Scope & Safety Gate
+# Active network checks and file audits are strictly bounded to these allowlists.
+
+version: 1
+
+network:
+  allowed_domains:
+    - localhost
+    - "*.local"
+    - "*.lab"
+    - "lab.internal"
+  allowed_cidrs:
+    - "127.0.0.0/8"
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+  # Read-only public advisory APIs permitted for cve_lookup
+  advisory_apis:
+    - "services.nvd.nist.gov"
+    - "api.osv.dev"
+
+filesystem:
+  allowed_paths:
+    - "C:/Users/venka/Brook"
+    - "C:/Users/venka/Downloads/Sound"
+    - "C:/Users/venka/Documents"
+    - "C:/Users/venka/Desktop"
+  blocked_substrings:
+    - "\\Windows\\"
+    - "\\System32\\"
+    - "\\.ssh\\"
+    - "\\.aws\\"
+    - "\\.gnupg\\"
+    - "\\AppData\\Local\\Google\\Chrome\\User Data"
+
+confirmation:
+  # Require explicit human Approve/Cancel before any active network check or file write
+  require_for_network_targets: true
+  require_for_file_writes: true
+  read_only_tools:
+    - cve_lookup
+    - static_audit
+    - artifact_parser
+    - rag_search

@@ -1,0 +1,21 @@
+{
+  "name": "BROOK — Soul King AI",
+  "short_name": "BROOK AI",
+  "description": "Personal Soul King AI companion with streaming multi-model chat, real memory vault, reminders, and two-way voice.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#05050A",
+  "theme_color": "#05050A",
+  "icons": [
+    {
+      "src": "assets/brook-hero.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/avatar.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
