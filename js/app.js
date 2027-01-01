@@ -417,69 +417,19 @@ function handleStartupIntro() {
   startIntro(false);
 }
 
-function startIntro(forceReplay = false) {
+function startIntro() {
   const overlay = $('introOverlay');
-  const audio = $('brookIntro');
   const subEl = $('subtitleText');
-  const playBtn = $('introPlayBtn');
   if (!overlay) return;
 
   overlay.style.display = 'flex';
   overlay.classList.remove('closing');
-  lastSubtitleText = '';
-  if (subEl) { subEl.style.opacity = '1'; subEl.textContent = '♪ Tuning the Soul Core...'; }
-  if (playBtn) playBtn.classList.add('hidden');
-
-  if (!audio) {
-    setTimeout(skipIntro, 2400);
-    return;
-  }
-
-  audio.currentTime = 0;
-  audio.volume = 0.85;
-  clearInterval(introSubtitleTimer);
-
-  const runSubs = () => {
-    clearInterval(introSubtitleTimer);
-    introSubtitleTimer = setInterval(() => {
-      const t = audio.currentTime;
-      const found = INTRO_SUBS.find(s => t >= s.start && t < s.end);
-      if (found && found.text !== lastSubtitleText && subEl) {
-        lastSubtitleText = found.text;
-        subEl.style.opacity = '0';
-        setTimeout(() => {
-          subEl.textContent = found.text;
-          subEl.style.opacity = '1';
-        }, 160);
-      }
-    }, 150);
-  };
-
-  audio.onended = () => setTimeout(skipIntro, 450);
-
-  audio.play().then(() => {
-    runSubs();
-  }).catch(() => {
-    // Autoplay blocked — show Play button cleanly, never hang user
-    if (playBtn) {
-      playBtn.classList.remove('hidden');
-      playBtn.onclick = () => {
-        playBtn.classList.add('hidden');
-        audio.play().catch(() => {});
-        runSubs();
-      };
-    }
-    if (!forceReplay && subEl) {
-      subEl.textContent = 'Press Play Intro for audio, or Skip to enter.';
-    }
-  });
+  if (subEl) { subEl.style.opacity = '1'; subEl.textContent = '♪ Ready to set sail, Captain.'; }
 }
 
 function skipIntro() {
   const overlay = $('introOverlay');
-  const audio = $('brookIntro');
   clearInterval(introSubtitleTimer);
-  if (audio) { audio.pause(); audio.currentTime = 0; }
   if (overlay) {
     overlay.classList.add('closing');
     setTimeout(() => { overlay.style.display = 'none'; }, 660);
