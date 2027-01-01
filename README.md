@@ -1,38 +1,42 @@
-# ☠ BROOK — Soul King Neural OS v2.0
+# ☠ BROOK — Soul King Neural OS
 
-> *"YOHOHOHOHO! Your personal J.A.R.V.I.S.-style Soul King AI companion, Captain."*
+> *"YOHOHOHOHO! Your personal local-first AI companion, PC controller, and security lab, Captain."*
 
-Fully upgraded zero-build HTML/CSS/JS AI companion featuring your **real Soul King Brook art**, widescreen **Command Deck HUD** on desktop, responsive mobile glass UI, live **SSE streaming**, **real long-term AI memory**, **autonomous actions**, **reminders**, **file & vision attachments**, **two-way voice**, and **slash commands**.
+A standalone, local-first AI desktop companion built with **Python stdlib**, **Vanilla JS**, **Ollama (`gemma3:4b`)**, **SQLite FTS5 RAG**, **AES-256-GCM**, and a **Flutter Android companion app**.
 
-## ✨ What's New in v2.0
+## ✨ Features
 
-- **Real Soul King Brook Artwork** (`assets/brook-cutout.png` holographic floating hero + `assets/brook-hero.png` Wanted Poster & avatars)
-- **Responsive Command Deck UI** — 3-pane J.A.R.V.I.S. layout on desktop (Nav Rail · Main Workspace · Live Telemetry HUD), floating dock on mobile, **zero screen overlap**
-- **Live SSE Streaming + Stop Control** — Word-by-word replies across:
-  - **Claude** (`claude-sonnet-4-6`, `claude-opus-4-6`, `claude-haiku-4-5`)
-  - **Gemini** (`gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.0-flash` — key sent via `x-goog-api-key` header)
-  - **Groq** (`llama-3.3-70b-versatile`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant`)
-  - **Custom OpenAI-Compatible / Proxy** (Ollama, OpenRouter, LM Studio, Cloudflare Worker, FastAPI)
-- **Real AI Memory Vault** — Facts, Notes, Ideas, Projects (with status cycling), Reminders (with toast + Web Audio chime + browser notifications), and **reopenable Saved Chats** — automatically injected into Brook's prompt!
-- **Autonomous `<brook_action>` Tools** — Tell Brook *"Remember that..."* or *"Remind me in 15 minutes to..."* and he executes it live and displays a confirmation HUD chip
-- **Built-in Slash Commands & Demo Mode** — `/remember`, `/note`, `/idea`, `/project`, `/remind`, `/model`, `/memory`, `/export`, `/clear`, `/help` all work even offline without an API key
-- **Vision & File Attachments** — Attach images or code/text files right from the composer
-- **Two-Way Voice Core** — Mic Speech-to-Text (`SpeechRecognition`) + chunked Text-to-Speech with voice picker & 3 profiles (`Companion`, `Soul King`, `J.A.R.V.I.S.`) + subtle Web Audio UI chimes
-- **Safe Markdown + Live HTML/SVG Preview** — Full XSS escaping, GFM tables, code copy buttons, and sandboxed live preview modal
-- **PWA-ready** (`manifest.json`) + Full JSON backup export/import + keyboard shortcuts (`Ctrl+K`, `Ctrl+Shift+S`, `Esc`)
+- **Local-First AI & Multi-Engine Streaming:** Defaults to **Local Ollama (`gemma3:4b`)** with zero token limits, plus optional Claude, Gemini, Groq, Free AI (Puter.js), and Custom OpenAI-compatible endpoints.
+- **Armored PC Bridge (`brook_server.py`):**
+  - Loopback-only (`127.0.0.1:8766`), 256-bit `X-Brook-Token` auth, Host check, and Approve/Cancel confirmation gates.
+  - **AES-256-GCM** encrypted disk vault (`PBKDF2-HMAC-SHA256` 310k rounds) with optional master passphrase.
+  - Live Win32 `ctypes` telemetry (CPU, RAM, Disk, Battery), Turbo Diagnostics, temp cleanup, DNS flush, power plans, `mss` screenshots, media/volume keys, and scoped file search.
+- **Offline Voice Core:** Local **Piper TTS** (`en_GB-alan-medium`) + custom `YOHOHO!` laugh clip + Web Speech STT + `"Hey Brook"` wake word.
+- **Security Lab & RAG (`tools/`, `rag/`, `prompts/`, `evals/`):**
+  - Scope allowlist & resolved-IP SSRF protection (`config/scope.yaml`).
+  - `cve_lookup` (NVD/OSV), `static_audit`, `artifact_parser` (Nmap XML/logs), SQLite FTS5 RAG (`knowledge/`), PDF/DOCX uploads, and Dual-Track output schema.
+- **Phone ↔ Laptop:** Native Flutter companion (`mobile_flutter/`) + optional Telegram remote bridge (`brook_telegram.py`) + Android ADB helper (`tools/phone_bridge.py`).
 
 ## 🚀 Run Locally
 
-Because ES modules require HTTP (not `file://`), run a quick local server:
+1. Install dependencies (optional extras for PDF/DOCX/voice/AES):
+   ```powershell
+   pip install pyyaml cryptography pymupdf python-docx mss piper-tts
+   ```
+2. Start Brook:
+   - Double-click **`launch_brook_app.bat`** (opens as a desktop app window), **or**
+   - Run:
+     ```powershell
+     python brook_server.py
+     ```
+   Then open **http://127.0.0.1:8766**.
 
-```bash
-cd brook
-python -m http.server 8765
+## 🧪 Run Evals
+
+```powershell
+python evals/run_eval.py
 ```
-
-Then open **http://localhost:8765** in Chrome/Edge!
-*(Or push this folder to GitHub Pages for instant phone install.)*
 
 ---
 
-*YOHOHOHOHO! — BROOK v2.0*
+*YOHOHOHOHO! — BROOK*
