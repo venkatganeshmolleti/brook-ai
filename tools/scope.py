@@ -48,7 +48,9 @@ class ScopeGate:
             if sub.lower().replace("/", "\\") in norm_str:
                 return False, f"Blocked sensitive path segment: {sub}"
 
-        allowed_roots = fs.get("allowed_paths", [])
+        allowed_roots = list(fs.get("allowed_paths", []))
+        # Always allow the Brook project's own directory (cross-platform CI & local)
+        allowed_roots.append(str(Path(__file__).resolve().parent.parent))
         for root in allowed_roots:
             try:
                 root_res = Path(root).expanduser().resolve()
