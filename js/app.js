@@ -898,6 +898,12 @@ async function sendMessage() {
     if (runSlashCommand(text)) return;
   }
 
+  // Smart Auto-Router: detect natural-language PC/CVE/briefing requests automatically
+  if (!pendingAttachments.length && PCBridge.connected) {
+    const routed = await tryAutoRoute(text);
+    if (routed) return;
+  }
+
   const atts = [...pendingAttachments];
   pendingAttachments = [];
   renderAttachTray();
@@ -2076,4 +2082,30 @@ async function handleSecSlashCommand(arg) {
   } else {
     appendLocalAI('**`/sec` Security Lab Commands:**\n- `/sec cve CVE-2021-44228`\n- `/sec audit C:/Users/venka/Downloads/Sound/brook`\n- `/sec parse <xml-or-log-path>`\n- `/sec rag SQL injection`\n- `/sec analyze <question>` (uses Ollama + Dual-Track + `think` toggle in Settings)');
   }
+}
+
+async function tryAutoRoute(text) {
+  const low = text.toLowerCase().trim();
+  const cveMatch = text.match(/\b(CVE-\d{4}-\d{4,})\b/i);
+  if (cveMatch && low.length < 80) {
+    await handleSecSlashCommand(`cve ${cveMatch[1].toUpperCase()}`);
+    return true;
+  }
+  if (/^(?:what'?s|check|show)\s+(?:my\s+)?(?:cpu|ram|memory|battery|disk|pc\s+status)\b/i.test(low)) {
+    await handlePcSlashCommand('status');
+    return true;
+  }
+  if (/\b(?:laptop|pc|computer)\b.*\b(?:slow|lag|sluggish|speed|boost|optimize)\b/i.test(low)) {
+    await handlePcSlashCommand('boost');
+    return true;
+  }
+  if (/^(?:take\s+a?\s*screenshot|screenshot)\b/i.test(low)) {
+    await handlePcSlashCommand('shot');
+    return true;
+  }
+  if (/^(?:daily\s+briefing|brief\s+me|morning\s+briefing)\b/i.test(low)) {
+    await runBriefing(true);
+    return true;
+  }
+  return false;
 }
