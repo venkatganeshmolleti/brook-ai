@@ -34,7 +34,7 @@ jobs:
           if [ ! -d "android" ]; then
             flutter create --platforms=android .
           fi
-          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application /<uses-permission android:name="android.permission.INTERNET"\/>\n    <application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
           flutter pub get
           flutter build apk --release
       - uses: actions/upload-artifact@v4
