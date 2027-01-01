@@ -2119,7 +2119,31 @@ kbd {
 .audit-ok { color: var(--green); font-weight: 600; }
 .audit-fail { color: var(--danger); font-weight: 600; }
 
-/* ── v3.0 DAILY BRIEFING, WAKE WORD & MINI-ORB ── */
+/* ── ULTRA-CLEAN MINIMAL HOME (ChatGPT / Perplexity calm + Soul King vibe) ── */
+.status-strip,
+.provider-pills,
+.home-cards,
+.briefing-strip {
+  display: none !important;
+}
+.home-scroll {
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 24px 20px !important;
+}
+.home-hero {
+  grid-template-columns: 1fr !important;
+  max-width: 680px !important;
+  gap: 18px !important;
+  text-align: center !important;
+}
+.hero-info {
+  align-items: center !important;
+  text-align: center !important;
+  gap: 12px !important;
+}
+.hero-cta-row { justify-content: center !important; }
+.hero-desc { max-width: 460px; font-size: 13.5px; opacity: 0.82; }
 .briefing-strip {
   max-width: 960px;
   width: 100%;
